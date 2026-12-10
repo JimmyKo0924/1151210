@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>作業 4｜報名網站 UI/UX 設計：桌球課程報名（第九堂）</title>
+<style>
+  body{font-family:system-ui,"Microsoft JhengHei",sans-serif;max-width:1040px;margin:24px auto;padding:0 16px;line-height:1.65;color:#1f2937}
+  h1{font-size:24px;margin-bottom:8px}
+  h2{font-size:19px;border-bottom:2px solid #e5e7eb;padding-bottom:4px;margin-top:36px}
+  .task{background:#eef3fc;border-left:4px solid #3b6fd8;padding:10px 14px;border-radius:4px}
+  table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}
+  th,td{border:1px solid #d1d5db;padding:6px 8px;text-align:left;vertical-align:top}
+  th{background:#f3f4f6}
+  pre{background:#f6f8fa;padding:12px;border-radius:6px;white-space:pre-wrap;border:1px solid #e5e7eb;font-family:Consolas,"Microsoft JhengHei",monospace;font-size:13px}
+  button{font:inherit;padding:6px 16px;border:1px solid #3b6fd8;background:#3b6fd8;color:#fff;border-radius:6px;cursor:pointer}
+  button.ghost{background:#fff;color:#3b6fd8}
+  .demo{max-width:560px;border:1px solid #d1d5db;border-radius:10px;padding:16px;background:#fafafa}
+  .demo fieldset{border:1px solid #e5e7eb;border-radius:6px;background:#fff;margin:0 0 12px;padding:8px 12px}
+  .demo legend{font-weight:bold}
+  .f{margin:6px 0}
+  .f label{display:block;font-size:14px}
+  .f input[type=text],.f input[type=tel],.f input[type=email],.f input[type=number],.f select,.f textarea{width:100%;box-sizing:border-box;font:inherit;padding:5px 8px;border:1px solid #cbd5e1;border-radius:4px}
+  .f.err input,.f.err select,.f.err textarea{border-color:#dc2626;background:#fff5f5}
+  .msg{color:#dc2626;font-size:13px;min-height:0}
+  .req{color:#dc2626}
+  .banner{background:#fde2e2;color:#991b1b;padding:6px 10px;border-radius:6px;margin-bottom:10px}
+  .hint{font-size:13px;color:#6b7280}
+  .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .flow span.s{border:2px solid #3b6fd8;border-radius:8px;padding:4px 10px;background:#fff}
+  .ok{color:#15803d}
+</style>
+</head>
+<body>
+<h1>作業 4｜報名網站 UI/UX 設計：桌球課程報名</h1>
+<div class="task">
+  <b>第九堂（11/30）作業</b>：為一個報名網站設計完整的 UI/UX，除了正常流程也要有例外流程，並畫出流程圖。<br>
+  <b>第九堂課後小任務</b>：找一個常見的表單 → 寫出欄位、驗證與送出流程 → 試著用 AI 改良它。<br>
+  主題：桌球課程報名（我實際在教桌球，報名常靠 LINE 私訊，資料很亂）。流程圖見 <code>1130_報名流程圖.html</code>。第 4 節的報名表可以直接試填。
+</div>
+
+<h2>1. 設計目標（依序達成）</h2>
+<ol>
+  <li><b>快速了解課程</b>：一眼看到時間、地點、程度、費用、剩餘名額。</li>
+  <li><b>確認自己適合</b>：選程度、看說明，不確定的可以先問。</li>
+  <li><b>完成報名</b>：填最少必要資料，送出一次就成功。</li>
+  <li><b>順利上課</b>：拿到報名編號與提醒，上課當天能簽到。</li>
+</ol>
+<p>驗收方式：一個第一次來的家長，不用問教練，就能在 3 分鐘內完成報名，並知道下一步要做什麼。</p>
+
+<h2>2. 使用者</h2>
+<ul>
+  <li><b>學員本人</b>（大學生、上班族）：用手機，想快速報完。</li>
+  <li><b>家長幫小孩報名</b>：一次可能報兩個小孩，需要填「學員」和「聯絡人」兩份資料。</li>
+  <li><b>教練（管理端）</b>：看名單、改名額、取消課程。</li>
+</ul>
+
+<h2>3. 畫面清單（7 個）</h2>
+<table>
+  <tr><th>#</th><th>畫面</th><th>主要內容</th><th>主要按鈕</th></tr>
+  <tr><td>1</td><td>課程列表</td><td>每堂課的卡片：日期時間、地點、程度、費用、剩餘名額（額滿顯示灰色）</td><td>看詳情</td></tr>
+  <tr><td>2</td><td>課程詳情</td><td>課程內容、適合程度、要帶的裝備、取消規則</td><td>我要報名</td></tr>
+  <tr><td>3</td><td>報名表</td><td>分三區：學員資料、聯絡人資料、備註</td><td>下一步：確認</td></tr>
+  <tr><td>4</td><td>確認頁</td><td>把填的資料全部列出來，每區旁有「修改」</td><td>確認送出</td></tr>
+  <tr><td>5</td><td>報名成功</td><td>報名編號、課程資訊、繳費方式、加入行事曆</td><td>回課程列表</td></tr>
+  <tr><td>6</td><td>錯誤／額滿</td><td>告訴使用者發生什麼事、資料有沒有被保留、下一步能做什麼</td><td>回上一步、看其他時段</td></tr>
+  <tr><td>7</td><td>管理端名單</td><td>教練看每堂課的報名名單與人數</td><td>匯出名單</td></tr>
+</table>
+
+<h2>4. 報名表欄位與驗證規則（畫面 3、4 可以直接試）</h2>
+<p>前端只負責「格式對不對」，在<b>離開欄位時</b>檢查，不在打字途中跳錯。名額、重複報名等要查資料的事交給後端。</p>
+<table>
+  <tr><th>區塊</th><th>欄位</th><th>必填</th><th>格式規則</th><th>錯誤提示（顯示在欄位正下方）</th></tr>
+  <tr><td>學員</td><td>姓名</td><td>是</td><td>2–20 字</td><td>請填寫學員姓名（2–20 字）</td></tr>
+  <tr><td>學員</td><td>程度</td><td>是</td><td>下拉選單：初學／有基礎／校隊程度</td><td>請選擇程度</td></tr>
+  <tr><td>學員</td><td>出生年</td><td>否</td><td>4 位數字，1940–今年</td><td>請輸入 4 位數的年份，例如 2012</td></tr>
+  <tr><td>聯絡人</td><td>姓名</td><td>是</td><td>2–20 字；可勾選「同學員」</td><td>請填寫聯絡人姓名（2–20 字）</td></tr>
+  <tr><td>聯絡人</td><td>手機</td><td>是</td><td>09 開頭共 10 碼，自動去掉空格與「-」</td><td>手機格式應為 09 開頭的 10 碼</td></tr>
+  <tr><td>聯絡人</td><td>Email</td><td>是</td><td>含 @ 與網域</td><td>Email 格式不正確，例如 name@example.com</td></tr>
+  <tr><td>備註</td><td>想說的話</td><td>否</td><td>最多 200 字，顯示剩餘字數</td><td>最多 200 字</td></tr>
+  <tr><td>同意</td><td>取消規則</td><td>是</td><td>勾選</td><td>請先閱讀並勾選取消規則</td></tr>
+</table>
+
+<div class="demo" id="demo">
+  <div id="formView">
+    <div class="hint" style="margin-bottom:8px"><span class="req">*</span> 為必填</div>
+    <div class="banner" id="banner" hidden></div>
+    <fieldset><legend>學員資料</legend>
+      <div class="f" id="f-sName"><label>姓名 <span class="req">*</span></label><input type="text" id="sName"><div class="msg"></div></div>
+      <div class="f" id="f-level"><label>程度 <span class="req">*</span></label>
+        <select id="level"><option value="">請選擇</option><option>初學</option><option>有基礎</option><option>校隊程度</option></select><div class="msg"></div></div>
+      <div class="f" id="f-year"><label>出生年（選填）</label><input type="number" id="year" placeholder="例：2012"><div class="msg"></div></div>
+    </fieldset>
+    <fieldset><legend>聯絡人資料</legend>
+      <label style="font-size:14px"><input type="checkbox" id="same"> 聯絡人就是學員本人</label>
+      <div class="f" id="f-cName"><label>姓名 <span class="req">*</span></label><input type="text" id="cName"><div class="msg"></div></div>
+      <div class="f" id="f-phone"><label>手機 <span class="req">*</span></label><input type="tel" id="phone" placeholder="0912-345-678"><div class="msg"></div></div>
+      <div class="f" id="f-email"><label>Email <span class="req">*</span></label><input type="email" id="email"><div class="msg"></div></div>
+    </fieldset>
+    <fieldset><legend>備註</legend>
+      <div class="f" id="f-note"><textarea id="note" rows="2"></textarea><div class="hint" id="count"></div><div class="msg"></div></div>
+    </fieldset>
+    <div class="f" id="f-agree"><label><input type="checkbox" id="agree"> 我已閱讀並同意取消規則 <span class="req">*</span></label><div class="msg"></div></div>
+    <button id="next">下一步：確認</button>
+  </div>
+  <div id="confirmView" hidden>
+    <h3 style="margin-top:0">確認報名資料</h3>
+    <table id="confirmTbl"></table>
+    <button class="ghost" id="edit">修改</button> <button id="submit">確認送出</button>
+    <p id="done" class="ok"></p>
+  </div>
+</div>
+<p class="hint">試試看：姓名只打一個字再點別的地方、手機打 9 碼、什麼都不填直接按「下一步」。</p>
+
+<h3>設計原則</h3>
+<ul>
+  <li>必填欄位旁加「*」，表單最上方一句話說明「* 為必填」。</li>
+  <li>「下一步」按鈕永遠可以按；按下時如果還有錯，自動捲到第一個錯誤欄位，而不是讓按鈕變灰讓人不知道為什麼。</li>
+  <li>手機輸入時叫出數字鍵盤（<code>type="tel"</code>）。</li>
+  <li>不收身分證字號：上課用不到，少收就少一份資料保護的責任。</li>
+</ul>
+
+<h2>5. 正常流程</h2>
+<div class="flow">
+  <span class="s">課程列表</span>→<span class="s">課程詳情</span>→<span class="s">填報名表</span>→<span class="s">確認頁</span>→<span class="s">送出</span>→<span class="s">報名成功（編號＋確認信）</span>→<span class="s">上課當天出示編號簽到</span>
+</div>
+
+<h2>6. 例外流程</h2>
+<table>
+  <tr><th>#</th><th>情境</th><th>系統怎麼做</th><th>使用者看到什麼</th></tr>
+  <tr><td>E1</td><td>欄位格式錯誤</td><td>前端在離開欄位時檢查</td><td>欄位紅框＋下方一行說明怎麼改（上面的表單有做）</td></tr>
+  <tr><td>E2</td><td>漏填必填就按下一步</td><td>前端擋下</td><td>捲到第一個錯誤欄位，最上方顯示「還有 N 個欄位需要處理」（上面的表單有做）</td></tr>
+  <tr><td>E3</td><td>課程已額滿（進來時就滿了）</td><td>列表上按鈕變灰</td><td>「已額滿」＋「看其他時段」或「加入候補」</td></tr>
+  <tr><td>E4</td><td>填表途中最後一個名額被別人報走</td><td>後端送出時檢查名額</td><td>「很抱歉，這個時段剛好額滿了，你填的資料已保留」＋其他時段</td></tr>
+  <tr><td>E5</td><td>課程尚未開放報名</td><td>列表顯示開放時間</td><td>「12/10 10:00 開放報名」，可設定提醒</td></tr>
+  <tr><td>E6</td><td>同一學員重複報名同一堂</td><td>後端用「學員姓名＋手機＋課程」檢查</td><td>「你已經報名過這堂課了，報名編號 A0123」</td></tr>
+  <tr><td>E7</td><td>網路慢或斷線</td><td>送出後按鈕變「送出中…」且不能再按</td><td>超過 10 秒：「網路有點慢，請不要關閉頁面」；失敗：「送出失敗，資料還在，請再按一次」</td></tr>
+  <tr><td>E8</td><td>連按兩次送出</td><td>按鈕第一次按下就鎖住；後端也用同一個報名代碼防重複</td><td>只會產生一筆報名（上面的表單有做按鈕鎖住）</td></tr>
+  <tr><td>E9</td><td>系統錯誤</td><td>後端回錯誤代碼</td><td>「系統暫時無法處理，請稍後再試；如果急，請 LINE 聯絡教練」，不顯示技術錯誤訊息</td></tr>
+  <tr><td>E10</td><td>確認頁發現填錯</td><td>每區旁有「修改」</td><td>回到報名表，資料都還在（上面的表單有做）</td></tr>
+  <tr><td>E11</td><td>想取消報名</td><td>成功頁與確認信附取消連結</td><td>依取消規則顯示能否退費</td></tr>
+</table>
+
+<h2>7. 前端與後端分工</h2>
+<table>
+  <tr><th>前端（收集正確資料）</th><th>後端（判斷與記錄）</th></tr>
+  <tr><td>欄位格式檢查（E1、E2）</td><td>名額是否還有（E3、E4）</td></tr>
+  <tr><td>送出中鎖按鈕、顯示等待（E7、E8）</td><td>是否重複報名（E6）</td></tr>
+  <tr><td>把表單打包成 JSON 送出</td><td>產生報名編號、存資料庫、寄確認信</td></tr>
+  <tr><td>顯示後端回來的結果</td><td>回傳成功或錯誤代碼（E9）</td></tr>
+</table>
+<p>送給後端的資料（JSON；第十堂檢查後改成 <code>students</code> 陣列，見 <code>第10堂_報名表JSON與檢查.html</code>）：</p>
+<pre>{
+  "courseId": "TT-2026-12-12-AM",
+  "student": { "name": "王小明", "level": "初學", "birthYear": 2012 },
+  "contact": { "name": "王大明", "phone": "0912345678", "email": "wang@example.com" },
+  "note": "第一次打桌球",
+  "agreePolicy": true,
+  "requestId": "隨機產生的代碼，用來防重複送出"
+}</pre>
+<p>後端回傳：</p>
+<pre>{ "ok": true, "registrationNo": "A0123", "seatsLeft": 3 }
+{ "ok": false, "code": "COURSE_FULL", "message": "這個時段剛好額滿了" }</pre>
+
+<h2>8. 接下來的開發</h2>
+<ul>
+  <li>這份設計與流程圖丟給新對話當起點。</li>
+  <li>畫面 3、4 與 E1／E2／E8／E10 已在上面的表單做出前端版本；名額、重複報名之後接後端再做。</li>
+  <li>學員區要加「＋再新增一位學員」（第十堂的決定）。</li>
+</ul>
+
+<script>
+const $ = id => document.getElementById(id);
+const YEAR = new Date().getFullYear();
+// 每個欄位的驗證規則：回傳錯誤訊息，沒錯回傳空字串
+const RULES = {
+  sName: v => v.trim().length >= 2 && v.trim().length <= 20 ? "" : "請填寫學員姓名（2–20 字）",
+  level: v => v ? "" : "請選擇程度",
+  year: v => !v || (/^\d{4}$/.test(v) && +v >= 1940 && +v <= YEAR) ? "" : "請輸入 4 位數的年份，例如 2012",
+  cName: v => v.trim().length >= 2 && v.trim().length <= 20 ? "" : "請填寫聯絡人姓名（2–20 字）",
+  phone: v => /^09\d{8}$/.test(v.replace(/[\s-]/g, "")) ? "" : "手機格式應為 09 開頭的 10 碼",
+  email: v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()) ? "" : "Email 格式不正確，例如 name@example.com",
+  note: v => v.length <= 200 ? "" : "最多 200 字",
+  agree: (_, el) => el.checked ? "" : "請先閱讀並勾選取消規則",
+};
+const touched = new Set();
+function validate(id) {
+  const el = $(id), msg = RULES[id](el.value, el);
+  $("f-" + id).classList.toggle("err", !!msg);
+  $("f-" + id).querySelector(".msg").textContent = msg;
+  return !msg;
+}
+// E1：離開欄位時才檢查；之後打字修正時即時消掉錯誤
+for (const id of Object.keys(RULES)) {
+  const ev = $(id).type === "checkbox" || $(id).tagName === "SELECT" ? "change" : "blur";
+  $(id).addEventListener(ev, () => { touched.add(id); validate(id); });
+  $(id).addEventListener("input", () => { if (touched.has(id)) validate(id); });
+}
+$("phone").addEventListener("blur", () => { $("phone").value = $("phone").value.replace(/[\s-]/g, ""); });
+$("same").onchange = () => { if ($("same").checked) { $("cName").value = $("sName").value; validate("cName"); } };
+const count = () => $("count").textContent = `還可以輸入 ${200 - $("note").value.length} 字`;
+$("note").addEventListener("input", count); count();
+
+// E2：下一步永遠可以按，有錯就捲到第一個錯誤
+$("next").onclick = () => {
+  const bad = Object.keys(RULES).filter(id => (touched.add(id), !validate(id)));
+  if (bad.length) {
+    $("banner").hidden = false;
+    $("banner").textContent = `還有 ${bad.length} 個欄位需要處理`;
+    $("f-" + bad[0]).scrollIntoView({ behavior: "smooth", block: "center" });
+    $(bad[0]).focus();
+    return;
+  }
+  $("banner").hidden = true;
+  const rows = [["學員姓名", $("sName").value.trim()], ["程度", $("level").value], ["出生年", $("year").value || "（未填）"],
+    ["聯絡人", $("cName").value.trim()], ["手機", $("phone").value.replace(/[\s-]/g, "")], ["Email", $("email").value.trim()],
+    ["備註", $("note").value.trim() || "（無）"], ["取消規則", "已同意"]];
+  $("confirmTbl").innerHTML = rows.map(([k, v]) => `<tr><th style="width:30%">${k}</th><td>${v.replace(/</g, "&lt;")}</td></tr>`).join("");
+  $("formView").hidden = true; $("confirmView").hidden = false; $("done").textContent = "";
+  $("submit").disabled = false; $("submit").textContent = "確認送出";
+};
+// E10：回去修改，資料還在
+$("edit").onclick = () => { $("confirmView").hidden = true; $("formView").hidden = false; };
+// E8：第一次按下就鎖住（示範，不會真的送出）
+$("submit").onclick = () => {
+  $("submit").disabled = true; $("submit").textContent = "送出中…"; $("edit").disabled = true;
+  setTimeout(() => { $("submit").textContent = "已送出"; $("edit").disabled = false; $("done").textContent = "（示範）報名成功，報名編號 A0123。實際送出要等接上後端。"; }, 800);
+};
+</script>
+</body>
+</html>

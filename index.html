@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>柯穎文 JimmyKo｜個人介紹與作品</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fafaf7,#141619);--card:light-dark(#fff,#1c1f23);--ink:light-dark(#1b1d20,#e7e8ea);--mute:light-dark(#5d636b,#a4a9b0);--acc:light-dark(#c2410c,#fb923c);--rule:light-dark(#e6e4df,#2b2f35)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:48px 20px 64px}
+header{border-bottom:3px solid var(--acc);padding-bottom:20px;margin-bottom:8px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.2;margin:0}
+h1 small{display:block;font-size:17px;font-weight:500;color:var(--mute);margin-top:8px}
+h2{font-size:20px;margin:36px 0 10px}
+ul{padding-left:1.2em;margin:6px 0}li{margin:4px 0}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.tags li{margin:0;padding:3px 12px;border:1px solid var(--rule);border-radius:999px;font-size:14px;background:var(--card)}
+.works{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:8px}
+.works a{display:block;padding:14px 16px;background:var(--card);border:1px solid var(--rule);border-radius:10px;color:inherit;text-decoration:none}
+.works a:hover,.works a:focus-visible{border-color:var(--acc);outline:none}
+.works b{display:block;color:var(--acc);font-size:16px}
+.works span{font-size:14px;color:var(--mute)}
+footer{margin-top:48px;font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>柯穎文 JimmyKo<small>政治大學 資訊管理學系 四年級｜桌球教練｜家教老師</small></h1>
+  <ul class="tags">
+    <li>資料分析</li><li>AI 協作</li><li>金融科技</li><li>桌球</li>
+  </ul>
+</header>
+
+<h2>關於我</h2>
+<p>我是政大資管系四年級的學生，對資料分析、金融與 AI 應用特別有興趣。課餘在兩個單位擔任桌球教練，也帶學生做課業家教，喜歡把複雜的東西講到對方聽得懂。</p>
+
+<h2>經歷與成果</h2>
+<ul>
+  <li>2026 香港中文大學智慧物流數據分析比賽 第二名</li>
+  <li>大專桌球比賽經驗；目前擔任兩個單位的桌球教練</li>
+  <li>學科家教</li>
+</ul>
+
+<h2>作品目錄</h2>
+<p>以下是上課時跟 AI 協作做的小作品，點進去就能直接使用。</p>
+<nav class="works">
+  <a href="weather.html"><b>明天外出提醒</b><span>串接氣象署 36 小時預報，提醒帶傘、外套、防曬</span></a>
+  <a href="signup-uiux.html"><b>桌球課程報名網站</b><span>畫面、欄位驗證、例外流程設計，表單可試填</span></a>
+  <a href="refund.html"><b>退費計算器</b><span>用條件判斷寫出退費規則，附自動測試</span></a>
+</nav>
+
+<footer>這個網站放在 GitHub Pages，用 AI 協作製作。</footer>
+</main>
+</body>
+</html>

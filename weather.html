@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>明天外出提醒｜氣象署 36 小時預報（12/05 第22堂作業）</title>
+<style>
+  body{font-family:system-ui,"Microsoft JhengHei",sans-serif;max-width:980px;margin:24px auto;padding:0 16px;line-height:1.65;color:#1f2937}
+  h1{font-size:24px;margin-bottom:8px}
+  h2{font-size:19px;border-bottom:2px solid #e5e7eb;padding-bottom:4px;margin-top:32px}
+  .task{background:#eef3fc;border-left:4px solid #3b6fd8;padding:10px 14px;border-radius:4px}
+  .bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px solid #d1d5db;border-radius:8px;padding:12px;background:#fafafa}
+  input,select{font:inherit;padding:5px 8px;border:1px solid #cbd5e1;border-radius:4px}
+  input[type=password]{width:260px}
+  button{font:inherit;padding:6px 16px;border:1px solid #3b6fd8;background:#3b6fd8;color:#fff;border-radius:6px;cursor:pointer}
+  button.ghost{background:#fff;color:#3b6fd8}
+  #status{font-size:14px;color:#6b7280;margin:6px 0}
+  .bad{color:#b91c1c}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+  @media (max-width:760px){.cards{grid-template-columns:1fr}}
+  .card{border:1px solid #e5e7eb;border-radius:10px;padding:12px 14px;background:#fff}
+  .card .when{font-size:13px;color:#6b7280}
+  .card .wx{font-size:18px;font-weight:bold;margin:4px 0}
+  .card .temp{font-size:24px}
+  .advice{list-style:none;padding:0;margin:12px 0}
+  .advice li{padding:8px 12px;margin:6px 0;border-radius:8px;background:#f3f4f6}
+  .advice li.warn{background:#fef3c7}
+  .advice li.alert{background:#fee2e2}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+  th,td{border:1px solid #d1d5db;padding:6px 8px;text-align:left}
+  th{background:#f3f4f6}
+  code{background:#f6f8fa;padding:1px 4px;border-radius:3px}
+</style>
+</head>
+<body>
+<h1>明天外出提醒：氣象署 36 小時天氣預報</h1>
+<div class="task">
+  <b>12/05 第22堂課堂練習</b>：用中央氣象署開放資料 API（資料集 <code>F-C0032-001</code> 三十六小時天氣預報），跟 AI 協作做一個每天可以重複用的小工具：選縣市，自動判斷要不要帶傘、穿外套、注意溫差。
+</div>
+
+<h2>1. 使用</h2>
+<div class="bar">
+  <label>縣市 <select id="city"></select></label>
+  <label>授權碼 <input id="key" type="password" placeholder="CWA-XXXXXXXX-…（只存在這台電腦）" autocomplete="off"></label>
+  <button id="live">抓最新預報</button>
+  <button id="demo" class="ghost">用示範資料</button>
+  <button id="forget" class="ghost">清除授權碼</button>
+</div>
+<div id="status">還沒有授權碼的話先按「用示範資料」看效果。授權碼只存在這個瀏覽器的 localStorage，不會寫進檔案。</div>
+
+<div id="out"></div>
+
+<h2>2. 判斷規則（輸入 → 條件 → 輸出）</h2>
+<table>
+  <tr><th>看哪個欄位</th><th>條件</th><th>提醒</th></tr>
+  <tr><td>PoP 降雨機率</td><td>任一時段 ≥ 70%</td><td>一定要帶傘</td></tr>
+  <tr><td></td><td>任一時段 30–69%</td><td>帶把折傘</td></tr>
+  <tr><td>MinT 最低溫</td><td>≤ 15°C</td><td>穿厚外套</td></tr>
+  <tr><td></td><td>16–20°C</td><td>帶件薄外套</td></tr>
+  <tr><td>MaxT − MinT 溫差</td><td>≥ 8°C</td><td>早晚溫差大，洋蔥式穿法</td></tr>
+  <tr><td>MaxT 最高溫</td><td>≥ 30°C</td><td>注意防曬、多喝水</td></tr>
+  <tr><td>Wx 天氣現象</td><td>含「雷」</td><td>可能有雷雨，避免空曠處</td></tr>
+</table>
+
+<h2>3. 資料怎麼拿：JSON 要鑽幾層</h2>
+<p>網址：<code>https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-C0032-001?Authorization=你的授權碼&amp;locationName=臺北市</code></p>
+<p>取值路徑：<code>records → location[縣市] → weatherElement[Wx/PoP/MinT/CI/MaxT] → time[3 個時段] → parameter.parameterName</code>。先看最外層 <code>success</code> 是不是 <code>"true"</code>，不是就不往下拆。</p>
+<p>注意：縣市名稱要用「臺」（臺北市、臺中市），不是「台」。</p>
+
+<script>
+const CITIES = ["臺北市","新北市","桃園市","臺中市","臺南市","高雄市","基隆市","新竹市","新竹縣","苗栗縣","彰化縣","南投縣","雲林縣","嘉義市","嘉義縣","屏東縣","宜蘭縣","花蓮縣","臺東縣","澎湖縣","金門縣","連江縣"];
+const API = "https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-C0032-001";
+const $ = id => document.getElementById(id);
+// 有些環境（無痕、預覽）不能用 localStorage，失敗就當沒存
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
+
+CITIES.forEach(c => $("city").add(new Option(c, c)));
+$("city").value = store.get("cwa_city") || "臺北市";
+$("key").value = store.get("cwa_key") || "";
+
+// 示範資料：結構和氣象署回傳的一樣，數值是示範用，不是即時預報
+function demoData(city) {
+  const now = new Date(); now.setMinutes(0, 0, 0);
+  const pad = n => String(n).padStart(2, "0");
+  const fmt = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:00:00`;
+  const h = n => new Date(now.getTime() + n * 3600e3);
+  const slots = [[h(0), h(6)], [h(6), h(18)], [h(18), h(30)]];
+  const vals = { Wx: ["多雲時陰短暫雨", "陰短暫雨", "多雲"], PoP: ["40", "70", "20"], MinT: ["17", "14", "15"], MaxT: ["21", "17", "23"], CI: ["稍有寒意", "寒冷", "稍有寒意至舒適"] };
+  const el = name => ({ elementName: name, time: slots.map(([s, e], i) => ({ startTime: fmt(s), endTime: fmt(e), parameter: { parameterName: vals[name][i] } })) });
+  return { success: "true", result: { resource_id: "F-C0032-001" },
+    records: { datasetDescription: "三十六小時天氣預報（示範資料）", location: [{ locationName: city, weatherElement: ["Wx","PoP","MinT","CI","MaxT"].map(el) }] } };
+}
+
+// 從 JSON 拆出 3 個時段，每段一筆 {start, end, Wx, PoP, MinT, MaxT, CI}
+function parse(json, city) {
+  if (String(json.success) !== "true") throw new Error("氣象署回傳 success 不是 true");
+  const loc = json.records.location.find(l => l.locationName === city);
+  if (!loc) throw new Error("資料裡沒有 " + city);
+  const get = name => loc.weatherElement.find(e => e.elementName === name).time;
+  return get("Wx").map((t, i) => {
+    const row = { start: t.startTime, end: t.endTime };
+    for (const n of ["Wx","PoP","MinT","MaxT","CI"]) row[n] = get(n)[i].parameter.parameterName;
+    return row;
+  });
+}
+
+function advise(rows) {
+  const pop = Math.max(...rows.map(r => +r.PoP));
+  const minT = Math.min(...rows.map(r => +r.MinT));
+  const maxT = Math.max(...rows.map(r => +r.MaxT));
+  const out = [];
+  if (pop >= 70) out.push(["alert", `☔ 一定要帶傘：降雨機率最高 ${pop}%`]);
+  else if (pop >= 30) out.push(["warn", `🌂 帶把折傘：降雨機率最高 ${pop}%`]);
+  else out.push(["", `☀️ 不用帶傘：降雨機率最高 ${pop}%`]);
+  if (minT <= 15) out.push(["alert", `🧥 穿厚外套：最低 ${minT}°C`]);
+  else if (minT <= 20) out.push(["warn", `🧥 帶件薄外套：最低 ${minT}°C`]);
+  if (maxT - minT >= 8) out.push(["warn", `🌡️ 溫差 ${maxT - minT}°C（${minT}–${maxT}°C），洋蔥式穿法`]);
+  if (maxT >= 30) out.push(["warn", `🧴 最高 ${maxT}°C，注意防曬、多喝水`]);
+  if (rows.some(r => r.Wx.includes("雷"))) out.push(["alert", "⚡ 可能有雷雨，避免待在空曠處"]);
+  return out;
+}
+
+const hhmm = s => s.slice(5, 16).replace("-", "/");
+
+function render(json, city, label) {
+  const rows = parse(json, city);
+  $("out").innerHTML = `
+    <h2>${city}｜${json.records.datasetDescription}</h2>
+    <ul class="advice">${advise(rows).map(([c, t]) => `<li class="${c}">${t}</li>`).join("")}</ul>
+    <div class="cards">${rows.map(r => `
+      <div class="card">
+        <div class="when">${hhmm(r.start)} – ${hhmm(r.end)}</div>
+        <div class="wx">${r.Wx}</div>
+        <div class="temp">${r.MinT}–${r.MaxT}°C</div>
+        <div>降雨 ${r.PoP}%｜${r.CI}</div>
+      </div>`).join("")}</div>`;
+  $("status").textContent = label;
+  $("status").className = "";
+}
+
+function fail(e) { $("status").textContent = "失敗：" + e.message; $("status").className = "bad"; }
+
+$("demo").onclick = () => { const c = $("city").value; try { render(demoData(c), c, "目前顯示示範資料（不是即時預報）。"); } catch (e) { fail(e); } };
+
+$("live").onclick = async () => {
+  const city = $("city").value, key = $("key").value.trim();
+  if (!key) return fail(new Error("請先貼上自己的氣象署授權碼"));
+  store.set("cwa_key", key); store.set("cwa_city", city);
+  $("status").textContent = "抓取中…"; $("status").className = "";
+  try {
+    const res = await fetch(`${API}?Authorization=${encodeURIComponent(key)}&locationName=${encodeURIComponent(city)}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}（授權碼錯誤時常見 401）`);
+    render(await res.json(), city, "即時資料，抓取時間 " + new Date().toLocaleString("zh-TW"));
+  } catch (e) { fail(e); }
+};
+
+$("forget").onclick = () => { store.del("cwa_key"); $("key").value = ""; $("status").textContent = "已清除授權碼。"; };
+$("city").onchange = () => store.set("cwa_city", $("city").value);
+
+// 自檢：示範資料走一遍 parse + advise
+(() => {
+  const rows = parse(demoData("臺北市"), "臺北市");
+  console.assert(rows.length === 3 && rows[1].PoP === "70", "parse 失敗");
+  console.assert(advise(rows)[0][0] === "alert", "降雨 70% 應該是一定要帶傘");
+})();
+if (store.get("cwa_key")) $("live").click(); else $("demo").click();
+</script>
+</body>
+</html>

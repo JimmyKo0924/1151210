@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>作業 7｜JavaScript 程式邏輯：取消報名退費判斷（第八堂）</title>
+<style>
+  body{font-family:system-ui,"Microsoft JhengHei",sans-serif;max-width:980px;margin:24px auto;padding:0 16px;line-height:1.65;color:#1f2937}
+  h1{font-size:24px;margin-bottom:8px}
+  h2{font-size:19px;border-bottom:2px solid #e5e7eb;padding-bottom:4px;margin-top:36px}
+  .task{background:#eef3fc;border-left:4px solid #3b6fd8;padding:10px 14px;border-radius:4px}
+  table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}
+  th,td{border:1px solid #d1d5db;padding:6px 8px;text-align:left;vertical-align:top}
+  th{background:#f3f4f6}
+  pre{background:#f6f8fa;padding:12px;border-radius:6px;white-space:pre-wrap;border:1px solid #e5e7eb;font-family:Consolas,"Microsoft JhengHei",monospace;font-size:13px}
+  button{font:inherit;padding:6px 16px;border:1px solid #3b6fd8;background:#3b6fd8;color:#fff;border-radius:6px;cursor:pointer}
+  .ok{color:#15803d}.bad{color:#b91c1c}
+  .form{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;background:#fafafa;border:1px solid #e5e7eb;border-radius:8px;padding:14px}
+  .form input[type=number]{width:90px;font:inherit;padding:3px 6px}
+  .cards{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
+  .card{flex:1;min-width:260px;border:1px solid #d1d5db;border-radius:8px;padding:12px}
+  .card .amt{font-size:28px;font-weight:bold}
+  .card.wrong{border-color:#b91c1c;background:#fff5f5}
+  tr.hit td{background:#fff4d6;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>作業 7｜JavaScript 程式邏輯：取消報名退費判斷</h1>
+<div class="task">
+  <b>第八堂課後小任務</b>：① 找一個你常做的小任務 → ② 寫出輸入、條件、輸出 → ③ 試著用 AI 解釋這個流程。<br>
+  我的小任務：學員 LINE 說要取消桌球課時，我每次都要想「要退多少錢」。這頁把它寫成程式，下面可以直接試。
+</div>
+
+<h2>1. 試試看（輸入 → 判斷 → 執行 → 輸出）</h2>
+<div class="form">
+  <label>學費 <input id="fee" type="number" value="600" min="0" step="1"> 元</label>
+  <label><input id="paid" type="checkbox" checked> 已繳費</label>
+  <label>距離上課還有 <input id="hours" type="number" value="72" step="1"> 小時</label>
+  <label><input id="coach" type="checkbox"> 教練取消</label>
+  <button id="run">計算退費</button>
+</div>
+<div class="cards">
+  <div class="card" id="cardV2"><div>第二版（修正後）</div><div class="amt" id="amtV2"></div><div id="msgV2"></div></div>
+  <div class="card" id="cardV1"><div>第一版（有 bug）</div><div class="amt" id="amtV1"></div><div id="msgV1"></div></div>
+</div>
+<p>小提示：把「距離上課」改成 72，第一版會算錯；把它清空，第一版會默默回答「不退費」。</p>
+
+<h2>2. 輸入、條件、輸出</h2>
+<table>
+  <tr><th>輸入變數</th><th>意思</th><th>型態</th><th>例子</th></tr>
+  <tr><td><code>fee</code></td><td>這堂課的學費</td><td>數字</td><td>600</td></tr>
+  <tr><td><code>paid</code></td><td>學員繳費了沒</td><td>true / false</td><td>true</td></tr>
+  <tr><td><code>hoursLeft</code></td><td>距離上課還有幾小時</td><td>數字</td><td>30</td></tr>
+  <tr><td><code>byCoach</code></td><td>是不是教練（我）取消的</td><td>true / false</td><td>false</td></tr>
+</table>
+<p>條件由上往下判斷，第一個成立的就是答案（上面按「計算退費」時，用到的那條會反黃）：</p>
+<table id="rules">
+  <tr><th>順序</th><th>條件</th><th>結果</th></tr>
+  <tr><td>1</td><td><code>hoursLeft</code> 不是數字</td><td>請對方重新輸入</td></tr>
+  <tr><td>2</td><td><code>hoursLeft &lt; 0</code>（課已經開始）</td><td>無法取消</td></tr>
+  <tr><td>3</td><td>還沒繳費</td><td>直接取消，不用退</td></tr>
+  <tr><td>4</td><td>教練取消</td><td>全額退</td></tr>
+  <tr><td>5</td><td>距離上課 ≥ 48 小時</td><td>全額退</td></tr>
+  <tr><td>6</td><td>距離上課 ≥ 24 小時</td><td>退一半</td></tr>
+  <tr><td>7</td><td>其他（不到 24 小時）</td><td>不退</td></tr>
+</table>
+<p><b>輸出</b>：<code>{ amount: 退費金額, message: 給學員看的一句話 }</code></p>
+
+<h2>3. 程式（這頁實際在跑的就是這兩段）</h2>
+<p><b>第一版</b>：照我腦中想到的順序寫，先寫 24 小時、再寫 48 小時。</p>
+<pre id="codeV1"></pre>
+<p><b>第二版</b>：48 小時移到 24 小時前面，並在最前面擋掉不是數字的輸入。<code>rule</code> 是第幾條條件，用來在上面的表格反黃。</p>
+<pre id="codeV2"></pre>
+
+<h2>4. 用 AI 解釋這個流程</h2>
+<p>丟給 AI 的 Prompt（第八堂簡報的範例 Prompt），後面貼上第一版程式：</p>
+<pre>請用簡單方式說明以下 JavaScript 程式在做什麼，列出使用到的變數、條件判斷、輸入、輸出，並指出可能的錯誤。</pre>
+<p>AI 的回答（整理）：</p>
+<ul>
+  <li><b>在做什麼</b>：輸入學費和取消的情況，算出要退多少錢，並給一句說明。</li>
+  <li><b>變數</b>：<code>fee</code>、<code>paid</code>、<code>hoursLeft</code>、<code>byCoach</code>，以及回傳的 <code>amount</code>、<code>message</code>。</li>
+  <li><b>條件判斷</b>：課開始了沒 → 繳費了沒 → 是不是教練取消 → 距離上課幾小時。</li>
+  <li><b>可能的錯誤</b>：
+    <ol>
+      <li><b>有一條路永遠走不到</b>：<code>hoursLeft &gt;= 24</code> 寫在 <code>hoursLeft &gt;= 48</code> 前面。72 小時也大於 24，會先被「退一半」接走，「全額退」那行永遠不會執行。</li>
+      <li><b>輸入不是數字時會默默算錯</b>：小時數空白或打錯時會變成 <code>NaN</code>，所有比較都是 false，最後掉到「不到 24 小時，不退費」。學員會以為被拒絕退費，其實是資料錯了。</li>
+      <li>學費是奇數時，一半會有小數，所以用 <code>Math.round</code> 四捨五入。</li>
+    </ol>
+  </li>
+</ul>
+<p>這就是 11/30 老師說的「條件判斷要注意順序，否則有一條路永遠走不到」。</p>
+
+<h2>5. 檢查 AI 的回答（第八堂「AI 回答後要檢查什麼」）</h2>
+<table>
+  <tr><th>檢查項目</th><th>結果</th></tr>
+  <tr><td>程式順序是否正確</td><td>AI 指出的順序問題是對的，下面的自動測試可以證明</td></tr>
+  <tr><td>條件是否真的符合需求</td><td>「剛好 48 小時算全額退」「剛好 24 小時算退一半」是我自己的取消規則，不是 AI 決定的</td></tr>
+  <tr><td>輸入與輸出是否清楚</td><td>是：四個輸入、兩個輸出</td></tr>
+  <tr><td>AI 是否亂補不存在的規則</td><td>沒有。如果 AI 建議「不到 24 小時可以改期一次」這類規則，那不是我的取消規則，不能直接加進程式</td></tr>
+</table>
+
+<h2>6. 自動測試（打開這頁時實際跑的結果）</h2>
+<table id="tests"><tr><th>情況</th><th>應該退</th><th>第二版</th><th>第一版</th></tr></table>
+<p id="summary"></p>
+
+<script>
+// 第一版：24 小時寫在 48 小時前面，也沒有擋掉不是數字的輸入
+function refundV1(fee, paid, hoursLeft, byCoach) {
+  if (hoursLeft < 0) return { amount: 0, message: "課程已開始，無法取消" };
+  if (!paid) return { amount: 0, message: "已取消報名；尚未繳費，不需退費" };
+  if (byCoach) return { amount: fee, message: "教練取消課程，全額退費" };
+  if (hoursLeft >= 24) return { amount: Math.round(fee / 2), message: "上課前 24–48 小時取消，退一半" };
+  if (hoursLeft >= 48) return { amount: fee, message: "上課前 48 小時以上取消，全額退費" };
+  return { amount: 0, message: "上課前不到 24 小時取消，不退費" };
+}
+
+// 第二版：順序修正＋擋掉不是數字的輸入
+function refund(fee, paid, hoursLeft, byCoach) {
+  if (typeof hoursLeft !== "number" || Number.isNaN(hoursLeft))
+    return { rule: 1, amount: 0, message: "請輸入距離上課還有幾小時（數字）" };
+  if (hoursLeft < 0) return { rule: 2, amount: 0, message: "課程已開始，無法取消" };
+  if (!paid) return { rule: 3, amount: 0, message: "已取消報名；尚未繳費，不需退費" };
+  if (byCoach) return { rule: 4, amount: fee, message: "教練取消課程，全額退費" };
+  if (hoursLeft >= 48) return { rule: 5, amount: fee, message: "上課前 48 小時以上取消，全額退費" };
+  if (hoursLeft >= 24) return { rule: 6, amount: Math.round(fee / 2), message: "上課前 24–48 小時取消，退一半" };
+  return { rule: 7, amount: 0, message: "上課前不到 24 小時取消，不退費" };
+}
+
+document.getElementById("codeV1").textContent = refundV1.toString();
+document.getElementById("codeV2").textContent = refund.toString();
+
+const $ = id => document.getElementById(id);
+function calc() {
+  const fee = $("fee").valueAsNumber || 0;
+  const paid = $("paid").checked, coach = $("coach").checked;
+  const hours = $("hours").valueAsNumber;            // 空白時是 NaN
+  const v2 = refund(fee, paid, hours, coach), v1 = refundV1(fee, paid, hours, coach);
+  $("amtV2").textContent = "退 " + v2.amount + " 元"; $("msgV2").textContent = v2.message;
+  $("amtV1").textContent = "退 " + v1.amount + " 元"; $("msgV1").textContent = v1.message;
+  $("cardV1").classList.toggle("wrong", v1.amount !== v2.amount || v1.message !== v2.message);
+  [...$("rules").rows].forEach((tr, i) => tr.classList.toggle("hit", i === v2.rule));
+}
+$("run").onclick = calc;
+calc();
+
+// 自動測試：學費都是 600
+const cases = [
+  ["已繳費，72 小時前取消", true, 72, false, 600],
+  ["已繳費，剛好 48 小時", true, 48, false, 600],
+  ["已繳費，30 小時前", true, 30, false, 300],
+  ["已繳費，剛好 24 小時", true, 24, false, 300],
+  ["已繳費，5 小時前", true, 5, false, 0],
+  ["沒繳費，72 小時前", false, 72, false, 0],
+  ["教練取消（5 小時前）", true, 5, true, 600],
+  ["課已開始（-1 小時）", true, -1, false, 0],
+];
+let pass2 = 0, pass1 = 0;
+const cell = (r, want) => {
+  const ok = r.amount === want;
+  return `<td class="${ok ? "ok" : "bad"}">${ok ? "✅" : "❌"} ${r.amount}（${r.message}）</td>`;
+};
+for (const [label, paid, h, coach, want] of cases) {
+  const r2 = refund(600, paid, h, coach), r1 = refundV1(600, paid, h, coach);
+  pass2 += r2.amount === want; pass1 += r1.amount === want;
+  $("tests").insertAdjacentHTML("beforeend", `<tr><td>${label}</td><td>${want}</td>${cell(r2, want)}${cell(r1, want)}</tr>`);
+}
+// 小時數打錯：要請對方重新輸入，不能回答「不退費」
+const n2 = refund(600, true, NaN, false), n1 = refundV1(600, true, NaN, false);
+const ok2 = n2.rule === 1, ok1 = n1.message.startsWith("請輸入");
+pass2 += ok2; pass1 += ok1;
+$("tests").insertAdjacentHTML("beforeend",
+  `<tr><td>小時數打錯（NaN）</td><td>請重新輸入</td>
+   <td class="${ok2 ? "ok" : "bad"}">${ok2 ? "✅" : "❌"} ${n2.message}</td>
+   <td class="${ok1 ? "ok" : "bad"}">${ok1 ? "✅" : "❌"} ${n1.message}</td></tr>`);
+const total = cases.length + 1;
+$("summary").innerHTML = `第二版 <b class="ok">${pass2} / ${total}</b> 正確；第一版 <b class="bad">${pass1} / ${total}</b> 正確，錯的就是 AI 指出的那兩個問題。`;
+</script>
+</body>
+</html>
